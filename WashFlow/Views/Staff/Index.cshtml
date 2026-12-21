@@ -1,0 +1,45 @@
+@model List<Booking>
+@{
+ ViewData["Title"]="Staff desk";
+ DateTime day=ViewBag.Day;
+ List<Member> crew=ViewBag.Crew;
+ var desk=Shop.Desk.Split(',').Any(User.IsInRole);
+}
+<partial name="_Nav"/>
+<div class="heading"><h2>Wash schedule</h2>
+<form method="get" class="actions"><input type="date" name="day" value="@day.ToString("yyyy-MM-dd")" required aria-label="Schedule date"><button class="btn outline">Show</button></form></div>
+<div class="tiles mb-4">
+ <div class="cardbox">Bookings<h2>@Model.Count(b=>!b.Cancelled)</h2></div>
+ <div class="cardbox">In progress<h2>@Model.Count(b=>b.Stage is >0 and <5)</h2></div>
+ <div class="cardbox">Ready for collection<h2>@Model.Count(b=>b.Stage==5)</h2></div>
+</div>
+<div class="stack">
+@if (!Model.Any()) { <p>No bookings for this day.</p> }
+@foreach(var b in Model)
+{
+ <article class="cardbox stack">
+ <div class="spread"><div class="kicker">@b.Reference · Bay @b.Bay · @b.Start.ToString("HH:mm") – @b.Start.AddMinutes(b.Minutes).ToString("HH:mm")</div><span class="tag">@b.Status</span></div>
+ <h3>@b.Car · @b.Plate</h3>
+ <div>@b.Customer @if(desk){<span>· @b.Phone</span>} · @b.Service · @Shop.Money(b.Price) · @(b.Payment??"Unpaid")</div>
+ @if(!b.Cancelled && b.Stage<6){
+  <form class="actions" asp-action="Update" method="post">
+    <input name="id" value="@b.Id" type="hidden"><input name="revision" value="@b.Revision" type="hidden">
+    @if(desk){
+     <select name="staffId" aria-label="Assign staff"><option value="">Unassigned</option>
+      @foreach(var m in crew){<option value="@m.Id" selected="@(m.Id==b.StaffId)">@m.FullName</option>}
+     </select><button class="btn outline" name="actionName" value="assign">Assign</button>
+     @if(b.Stage>0 && b.Payment==null){
+      <select name="method" aria-label="Payment method">@foreach(var method in Shop.Methods){<option>@method</option>}</select>
+      <button class="btn outline" name="actionName" value="pay">Record payment</button>
+     }
+    }
+    @if(desk || b.StaffId==User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value){
+     <button class="btn primary" name="actionName" value="next">Next · @Shop.Steps[b.Stage+1]</button>
+    }
+    else { <span>@(crew.Find(c=>c.Id==b.StaffId)?.FullName??"Unassigned")</span> }
+  </form>
+ }
+ @if(desk){ <partial name="_BookingLinks" model="b" /> }
+ </article>
+}
+</div>

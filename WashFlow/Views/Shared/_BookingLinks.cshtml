@@ -1,0 +1,15 @@
+@model Booking
+<div class="actions">
+@if(Model.Stage==0 && Model.Payment==null && !Model.Cancelled)
+{
+ <a class="btn outline" asp-controller="Bookings" asp-action="Book" asp-route-id="@Model.Id">Reschedule</a>
+ <form asp-controller="Bookings" asp-action="Cancel" method="post" onsubmit="return confirm('Cancel this wash?')">
+   <input type="hidden" name="id" value="@Model.Id"><input type="hidden" name="revision" value="@Model.Revision">
+   <button class="btn text-danger">Cancel</button>
+ </form>
+}
+@if(Model.Payment!=null)
+{
+ <a class="btn outline" asp-controller="Bookings" asp-action="Receipt" asp-route-id="@Model.Id"><i class="ic receipt"></i> Receipt</a>
+}
+</div>

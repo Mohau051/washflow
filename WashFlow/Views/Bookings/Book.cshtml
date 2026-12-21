@@ -1,0 +1,65 @@
+@model RequestForm
+@{
+ var counter=ViewBag.WalkIn == true;
+ var guest=User.Identity?.IsAuthenticated!=true;
+ var package=Model.Packages.Single(p=>p.Id==Model.PackageId);
+ ViewData["Title"]=Model.Id!=0?"Reschedule wash":counter?"Walk-in booking":"Book a wash";
+ var back=Url.Action("Book",new {packageId=package.Id,day=Model.Day.ToString("yyyy-MM-dd"),minute=Model.Minute});
+}
+<div class="kicker">Bloemfontein · South Africa</div>
+<h2>@ViewData["Title"]</h2>
+<form asp-action="Book" asp-route-counter="@counter" method="post" id="booking" class="columns">
+ <div class="stack">
+  <input type="hidden" asp-for="Id"><input type="hidden" asp-for="Revision">
+  <div asp-validation-summary="All"></div>
+  <section class="cardbox stack">
+   <h3>1. Choose your wash</h3>
+   <select asp-for="PackageId" aria-label="Wash package">
+   @foreach(var p in Model.Packages){
+     <option value="@p.Id" data-price="@Shop.Money(p.Price)" data-time="@p.Minutes" data-description="@p.Description">@p.Name · @Shop.Money(p.Price)</option>
+   }
+   </select>
+   <p id="description">@package.Description</p>
+  </section>
+  <section class="cardbox stack">
+   <h3>2. Pick a time</h3>
+   <label>Booking date<input asp-for="Day" type="date" asp-format="{0:yyyy-MM-dd}" min="@Shop.Now.ToString("yyyy-MM-dd")" max="@Shop.Now.AddDays(Shop.Days).ToString("yyyy-MM-dd")" required></label>
+   <small>Available start times · SAST</small>
+   <div class="slots" id="slots" aria-live="polite">
+   @foreach (var m in Model.Slots) {
+    <label><input type="radio" name="Minute" value="@m" checked="@(m==Model.Minute)" required><span>@TimeOnly.MinValue.AddMinutes(m).ToString("HH:mm")</span></label>
+   }
+   @if (Model.Slots.Count==0) { <p>No times left. Choose another date.</p> }
+   </div>
+  </section>
+  @if(!guest){
+  <section class="cardbox stack">
+   <h3>3. Vehicle details</h3>
+   @if(counter){ <label>Customer name<input asp-for="WalkIn" required maxlength="80"></label> }
+   @if(Model.Vehicles.Any()){
+    <label>Saved vehicles<select id="previous"><option value="">Enter details below</option>
+     @foreach(var v in Model.Vehicles) { <option data-plate="@v.Plate" data-car="@v.Car" data-phone="@v.Phone">@v.Car · @v.Plate</option> }
+    </select></label>
+   }
+   <label>Make and model<input asp-for="Car" placeholder="Toyota Corolla" maxlength="60" required></label>
+   <label>Registration number<input asp-for="Plate" placeholder="ABC 123 FS" maxlength="16" required></label>
+   <label>Contact number<input asp-for="Phone" type="tel" placeholder="0821234567" required></label>
+   @if(!counter){ <label><input type="checkbox" asp-for="SaveVehicle"> Save or update this vehicle in my garage</label> }
+  </section>
+  }
+ </div>
+ <aside class="cardbox summary stack">
+    <div class="kicker">Your booking</div>
+    <h3 id="selected">@package.Name</h3>
+    <span><i class="ic clock"></i> <span id="duration">@package.Minutes</span> minutes</span>
+    <span><i class="ic calendar3"></i> <span id="when">Choose a time</span></span>
+    <div class="spread total">Pay on site <strong id="price">@Shop.Money(package.Price)</strong></div>
+    @if(guest){
+     <p>Sign in to enter your vehicle details and confirm your booking.</p>
+     <a class="btn primary login-link" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@back">Sign in to book</a>
+     <a class="text-center login-link" asp-controller="Account" asp-action="Register" asp-route-returnUrl="@back">Create account</a>
+    }
+    else { <button class="btn primary" id="confirm">Confirm booking <i class="ic arrow-right"></i></button> }
+    <small>Times are reserved only after confirmation.</small>
+ </aside>
+</form>

@@ -1,0 +1,50 @@
+@{
+    var signed = User.Identity?.IsAuthenticated == true;
+    var home = ViewContext.RouteData.Values["controller"]?.ToString()=="Home";
+    var staff = Shop.Team.Split(',').Any(User.IsInRole);
+}
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>@ViewData["Title"] · WashFlow</title>
+    <link rel="icon" href="/mark.svg">
+    <link rel="stylesheet" href="/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/site.css" asp-append-version="true">
+</head>
+<body>
+<header class="top">
+ <div class="shell navbar navbar-expand-lg navbar-dark">
+    <a class="logo" href="/"><img src="/mark.svg" alt="">Wash<span>Flow</span></a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Navigation"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="menu">
+     <nav>
+        <a href="/" class="@(home?"current":"")">Home</a>
+        <a href="/#services">Services</a>
+        @if (!staff) { <a href="/#how">How it works</a> }
+        <a href="/Bookings">My bookings</a>
+        @if (staff) { <a href="/Staff">Staff desk</a> }
+     </nav>
+     <div class="actions">
+     @if (signed)
+     {
+        <form method="post" asp-controller="Account" asp-action="Logout"><button class="plain">Sign out</button></form>
+     }
+     else
+     {
+        <a href="/Account/Login" class="plain"><i class="ic person"></i> Sign in</a>
+     }
+     <a class="btn primary" href="/Bookings/Book">Book a wash <i class="ic arrow-right"></i></a>
+     </div>
+    </div>
+ </div>
+</header>
+<main class="@(home?"":"shell inner")">
+@if (TempData["Notice"] is string message) { <div role="status" class="alert alert-info">@message</div> }
+@RenderBody()
+</main>
+<footer><div class="shell d-flex flex-wrap justify-content-between gap-3"><a class="logo" href="/"><img src="/mark.svg" alt="">Wash<span>Flow</span></a><span>Bloemfontein, South Africa &nbsp; · &nbsp; Daily 08:00 – 18:00 SAST</span></div></footer>
+<script src="/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="/js/site.js" asp-append-version="true"></script>
+</body></html>

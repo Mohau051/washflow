@@ -1,0 +1,22 @@
+@model List<Vehicle>
+@{ ViewData["Title"]="My vehicles"; }
+<div class="heading"><h2>My vehicles</h2><a asp-action="Index">My bookings</a></div>
+<div class="stack">
+<p>Save details for faster booking. Changes here leave existing bookings intact.</p>
+@foreach (var v in Model.Append(new Vehicle()))
+{
+ <section class="cardbox stack">
+    <h3>@(v.Id==0?"Add vehicle":v.Plate)</h3>
+    <form asp-action="VehicleDetails" method="post" class="actions align-items-end">
+     <input type="hidden" name="Id" value="@v.Id">
+     <label>Make and model<input name="Car" value="@v.Car" maxlength="60" required></label>
+     <label>Registration<input name="Plate" value="@v.Plate" maxlength="16" pattern="[a-zA-Z0-9 \-]{2,16}" required></label>
+     <label>Contact number<input type="tel" name="Phone" value="@v.Phone" pattern="\+?[0-9]{9,15}" required></label>
+     <button class="btn primary">Save vehicle</button>
+     @if(v.Id!=0){
+       <button class="btn outline" asp-action="RemoveVehicle" formnovalidate onclick="return confirm('Remove saved vehicle?')">Remove</button>
+     }
+    </form>
+ </section>
+}
+</div>

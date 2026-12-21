@@ -1,0 +1,38 @@
+@model List<Package>
+@{ ViewData["Title"]="Car wash bookings"; }
+<section class="hero">
+ <div class="photo"></div><div class="spray" aria-hidden="true"></div>
+ <div class="shell">
+    <div class="pitch">
+        <div class="eyebrow"><span></span> Premium car wash</div>
+        <h1>Car care,<br><em>on your time.</em></h1>
+        <p>Choose your wash, book a time and track your car<br class="d-none d-lg-block"> from check-in to collection.</p>
+        <div class="actions"><a class="btn primary" href="/Bookings/Book"><i class="ic calendar3"></i> Book a wash</a>
+        <a class="btn glass" href="#services">View services <i class="ic arrow-right"></i></a></div>
+    </div>
+ </div>
+</section>
+<section class="shell section" id="services">
+ <div class="kicker">Wash packages</div>
+ <div class="heading"><h2>Our services</h2><div class="location"><i class="ic geo-alt"></i> Bloemfontein <b>·</b> <i class="ic clock"></i> 08:00 – 18:00 daily</div></div>
+ <div class="tiles">
+ @foreach (var p in Model)
+ {
+    <a href="/Bookings/Book?packageId=@p.Id" class="tile cardbox">
+        <div class="spread"><span class="symbol"><i class="ic @p.Icon"></i></span>
+        <strong>@Shop.Money(p.Price)</strong></div>
+        <h3>@p.Name</h3>
+        <p>@p.Description</p>
+        <div class="spread"><span><i class="ic clock"></i> @p.Minutes min</span><span class="linker">Book now <i class="ic arrow-right"></i></span></div>
+    </a>
+ }
+ </div>
+</section>
+<section id="how"><div class="shell section">
+ <div class="kicker">How it works</div><h2>From booking to pickup</h2>
+ <div class="tiles mt-4">
+ <div><b>01</b><h3>Pick your wash</h3><p>Choose a package and enter your vehicle details.</p></div>
+ <div><b>02</b><h3>Reserve a bay</h3><p>Choose an available time. Bring your booking number when you arrive.</p></div>
+ <div><b>03</b><h3>Follow your wash</h3><p>Check progress in My bookings, then pay on site and collect your car.</p></div>
+ </div>
+</div></section>

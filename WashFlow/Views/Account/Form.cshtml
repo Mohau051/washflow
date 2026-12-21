@@ -1,0 +1,27 @@
+@model WashFlow.Controllers.Credentials
+@{
+    var action=ViewContext.RouteData.Values["action"]!.ToString();
+    var login=action=="Login";
+    var setup=action=="Setup";
+    ViewData["Title"]=login?"Sign in":setup?"Set up owner":"Create account";
+}
+<div class="auth cardbox">
+ <div class="kicker">WashFlow account</div>
+ <h2>@ViewData["Title"]</h2>
+ @if (setup) { <p>One-time setup on this development computer. This account will manage the business.</p> }
+ <form asp-action="@action" method="post" class="stack">
+    <input type="hidden" asp-for="ReturnUrl">
+    <div asp-validation-summary="All"></div>
+    @if (!login) { <label>Full name<input asp-for="Name" autocomplete="name" maxlength="80" required></label> }
+    <label>Email address<input asp-for="Email" autocomplete="email" required></label>
+    <label>Password<input asp-for="Password" autocomplete="@(login?"current-password":"new-password")" required></label>
+    @if (!login) { <small>Use 8+ characters including uppercase, lowercase, a number and a symbol.</small> }
+    <button class="btn primary">@ViewData["Title"] <i class="ic arrow-right"></i></button>
+    @if (login)
+    {
+        <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">Create a customer account</a>
+        @if (ViewBag.Setup == true) { <a asp-action="Setup">Set up the business owner</a> }
+    }
+    else { <a asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl">Already registered? Sign in</a> }
+ </form>
+</div>

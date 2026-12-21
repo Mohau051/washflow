@@ -1,0 +1,39 @@
+@model List<Booking>
+@{
+ ViewData["Title"]="Finance";
+ bool monthly=ViewBag.Monthly;
+ DateTime day=ViewBag.Day;
+ List<Expense> expenses=ViewBag.Expenses;
+ var income=Model.Sum(b=>b.Price);
+ var cost=expenses.Sum(e=>e.Amount);
+}
+<partial name="_Nav"/>
+<div class="heading"><h2>@(monthly?day.ToString("MMMM yyyy"):"Daily finances")</h2>
+<form class="actions" method="get"><input type="date" aria-label="Report date" name="day" max="@Shop.Now.ToString("yyyy-MM-dd")" required value="@day.ToString("yyyy-MM-dd")"><select name="monthly" aria-label="Period"><option value="false">Daily</option><option value="true" selected="@monthly">Monthly</option></select><button class="btn outline">Show</button></form></div>
+<div class="tiles mb-4">
+ <div class="cardbox">Payments received<h2>@Shop.Money(income)</h2></div>
+ <div class="cardbox">Expenses<h2>@Shop.Money(cost)</h2></div>
+ <div class="cardbox">Net receipts<h2>@Shop.Money(income-cost)</h2></div>
+</div>
+<div class="stack">
+<section class="cardbox stack">
+ <h3>Payment breakdown</h3>
+ @foreach(var method in Shop.Methods){
+    <div class="spread">@method <strong>@Shop.Money(Model.Where(b=>b.Payment==method).Sum(b=>b.Price))</strong></div>
+ }
+ @foreach(var b in Model){
+  <a href="/Bookings/Receipt/@b.Id">@b.PaidAt?.ToString("dd MMM") · @b.Reference · @b.Service · @b.Payment · @Shop.Money(b.Price)</a>
+ }
+</section>
+<section class="cardbox stack">
+ <h3>Expenses · @day.ToString(monthly?"MMMM yyyy":"dd MMM yyyy")</h3>
+ @foreach(var e in expenses){<div class="spread">@e.Date.ToString("dd MMM") · @e.Item <strong>@Shop.Money(e.Amount)</strong></div>}
+ <form asp-action="Cost" method="post" class="actions align-items-end d-print-none">
+  <label>Date<input type="date" name="Date" max="@Shop.Now.ToString("yyyy-MM-dd")" value="@day.ToString("yyyy-MM-dd")" required></label>
+  <label>Description<input name="Item" maxlength="100" required></label>
+  <label>Amount (ZAR)<input type="number" min="0.01" max="9999999" step="0.01" name="Amount" required></label>
+  <button class="btn primary">Add expense</button>
+ </form>
+</section>
+<button class="btn outline d-print-none" onclick="window.print()">Print or save PDF</button>
+</div>

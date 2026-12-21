@@ -1,0 +1,50 @@
+@model List<Supply>
+@{
+ ViewData["Title"]="Management";
+ List<Member> crew=ViewBag.Crew;
+ List<Package> menu=ViewBag.Packages;
+}
+<partial name="_Nav"/>
+<h2 class="mb-4">Management</h2>
+<div class="stack">
+<section class="cardbox stack">
+ <h3>Team access</h3>
+ @foreach(var person in crew){
+    <div>@person.FullName · @person.Email · @(string.Join(", ",await Users.GetRolesAsync(person)))</div>
+ }
+ @if(User.IsInRole("Owner")){
+    <p>Ask staff to register first. Choose Customer to remove staff access.</p>
+    <form asp-action="Role" class="actions" method="post">
+     <input type="email" required placeholder="Account email" name="email" aria-label="Account email">
+     <select name="role" aria-label="Access level"><option>Employee</option><option>Receptionist</option><option>Manager</option><option>Customer</option></select>
+     <button class="btn primary">Update access</button>
+    </form>
+ }
+</section>
+<section class="cardbox stack">
+ <h3>Inventory</h3>
+ @foreach(var item in Model.Append(new Supply())){
+ <form class="actions align-items-end" asp-action="Stock" method="post">
+    <input type="hidden" name="Id" value="@item.Id"><input type="hidden" name="Revision" value="@item.Revision">
+    <label>Supply<input name="Name" required maxlength="60" value="@item.Name"></label>
+    <label>Units on hand<input type="number" name="Quantity" required min="0" max="1000000" value="@item.Quantity"></label>
+    <label>Restock at<input type="number" name="Minimum" required min="0" max="1000000" value="@item.Minimum"></label>
+    <button class="btn outline">@(item.Id==0?"Add supply":"Save")</button>
+    @if (item.Id>0 && item.Quantity<=item.Minimum){<strong class="text-danger">Low stock</strong>}
+ </form>
+ }
+</section>
+<section class="cardbox stack">
+ <h3>Service pricing</h3>
+ @foreach(var package in menu){
+ <form class="actions align-items-end" asp-action="Price" method="post">
+  <input type="hidden" name="id" value="@package.Id">
+  <strong class="me-auto">@package.Name</strong>
+  <label>Price (ZAR)<input name="price" type="number" step="0.01" min=".01" max="100000" value="@package.Price.ToString(CultureInfo.InvariantCulture)" required></label>
+  <label>Minutes<input name="minutes" type="number" min="5" max="240" step="5" value="@package.Minutes" required></label>
+  <button class="btn outline">Save</button>
+ </form>
+ }
+</section>
+</div>
+@inject Microsoft.AspNetCore.Identity.UserManager<Member> Users

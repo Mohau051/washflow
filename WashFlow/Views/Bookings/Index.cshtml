@@ -1,0 +1,26 @@
+@model List<Booking>
+@{ ViewData["Title"]="My bookings"; }
+<div class="heading"><h2>My bookings</h2><div class="actions"><a asp-action="Garage">My vehicles</a><a class="btn primary" asp-action="Book">Book a wash <i class="ic arrow-right"></i></a></div></div>
+<div class="stack" id="tracker" data-version="@string.Join(",",Model.OrderBy(b=>b.Id).Select(b=>$"{b.Id}-{b.Revision}"))">
+@if (!Model.Any()) {
+ <section class="cardbox text-center p-5"><h3>No bookings yet</h3><p>Choose a wash to get started.</p><a href="/#services">Explore services →</a></section>
+}
+@foreach(var b in Model)
+{
+ <article class="cardbox stack">
+  <div class="spread"><div class="kicker">@b.Reference · Bay @b.Bay</div><span class="tag">@b.Status</span></div>
+  <div class="spread"><h3>@b.Service</h3><strong>@Shop.Money(b.Price) · @(b.Payment??"Pay on site")</strong></div>
+  <span>@b.Car · @b.Plate</span>
+  <span><i class="ic calendar3"></i> @b.Start.ToString("ddd, dd MMM yyyy · HH:mm") SAST · @b.Minutes min</span>
+  @if(!b.Cancelled){
+    <ol class="steps">
+    @for (var i=0;i<Shop.Steps.Length;i++) {
+     <li class="@(i<=b.Stage?"done":"") @(i==b.Stage?"now":"")">@Shop.Steps[i]</li>
+    }
+    </ol>
+    @if (b.Stage==5) { <div class="alert alert-success" role="alert">Your car is ready. Please collect it at reception.</div> }
+    <partial name="_BookingLinks" model="b" />
+  }
+ </article>
+}
+</div>

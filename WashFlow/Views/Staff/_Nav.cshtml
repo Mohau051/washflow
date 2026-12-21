@@ -1,0 +1,10 @@
+<div class="actions mb-4">
+<a href="/Staff">Schedule</a>
+@if(Shop.Desk.Split(',').Any(User.IsInRole)){
+ <a href="/Bookings/Book?walkIn=true">Add walk-in</a>
+}
+@if(Shop.Management.Split(',').Any(User.IsInRole)){
+ <a href="/Staff/Finance">Finance</a>
+ <a href="/Staff/Manage">Management</a>
+}
+</div>

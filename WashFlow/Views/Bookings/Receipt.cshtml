@@ -1,0 +1,12 @@
+@model Booking
+@{ ViewData["Title"]="Receipt"; }
+<article class="cardbox stack auth">
+ <div class="kicker">WashFlow · Bloemfontein</div>
+ <h2>Payment receipt</h2>
+ <span>@Model.Reference · @Model.PaidAt?.ToString("dd MMM yyyy HH:mm") SAST</span>
+ <strong>@Model.Customer</strong>
+ <span>@Model.Car · @Model.Plate</span>
+ <div class="spread total">@Model.Service <strong>@Shop.Money(Model.Price)</strong></div>
+ <div>Paid in full · @Model.Payment</div>
+ <button class="btn primary d-print-none" onclick="window.print()">Print or save PDF</button>
+</article>

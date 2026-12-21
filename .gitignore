@@ -1,0 +1,9 @@
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.db*
+*.mdf
+*.ldf
+appsettings.Local.json
