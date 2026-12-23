@@ -1,5 +1,9 @@
 # WashFlow
 
+[Try the interactive demo on Netlify](https://washflow051.netlify.app/)
+
+The Netlify demo uses fictional bookings saved in this browser only. It simulates the staff workflow and receipts without making real reservations. The full ASP.NET Core app below runs separately with SQL Server. Netlify builds the public demo from the homepage, package catalogue and static assets with `node demo/build.mjs` and publishes only `dist/`.
+
 A single-site car wash booking and operations app for Bloemfontein, South Africa. Built with C#, ASP.NET Core MVC, Bootstrap 5, Identity and Entity Framework Core. Windows uses SQL Server Express LocalDB by default.
 
 ![WashFlow booking homepage with a blue coupe in the wash bay](docs/home.png)

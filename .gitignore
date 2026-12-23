@@ -7,3 +7,6 @@ obj/
 *.mdf
 *.ldf
 appsettings.Local.json
+
+.netlify/
+dist/
